@@ -3,12 +3,13 @@ import {
   Query,
   Mutation,
   Args,
-  Subscription,
+  ArgsType,
   ID,
+  ObjectType,
+  Field,
 } from '@nestjs/graphql';
 import { Account, Platform } from './account.entity';
 import { AccountsService } from './accounts.service';
-import { UseGuards } from '@nestjs/common';
 
 @Resolver(() => Account)
 export class AccountsResolver {

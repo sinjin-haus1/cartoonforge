@@ -1,0 +1,55 @@
+# Render deployment config for CartoonForge
+
+services:
+  # Backend API
+  - type: web
+    name: cartoonforge-api
+    runtime: node
+    region: oregon
+    plan: starter
+    buildCommand: npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /graphql
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        fromDatabase:
+          name: cartoonforge-mongo
+          property: connectionString
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: PORT
+        value: "4000"
+      - key: FRONTEND_URL
+        value: https://cartoonforge.onrender.com
+
+  # MongoDB Database
+  - type: database
+    name: cartoonforge-mongo
+    plan: starter
+    databaseName: cartoonforge
+    ipAllowList: []
+
+  # Frontend (optional - can be deployed separately to Vercel/Netlify)
+  # - type: web
+  #   name: cartoonforge-frontend
+  #   runtime: node
+  #   region: oregon
+  #   plan: starter
+  #   buildCommand: cd frontend && npm run build
+  #   startCommand: npm run start
+  #   envVars:
+  #     - key: NEXT_PUBLIC_GRAPHQL_URL
+  #       fromService:
+  #         name: cartoonforge-api
+  #         type: web
+  #         envVarKey: RENDER_EXTERNAL_URL
+  #     - value: https://cartoonforge.onrender.com
+  #       key: NEXT_PUBLIC_APP_URL
